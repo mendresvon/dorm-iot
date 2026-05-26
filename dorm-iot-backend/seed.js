@@ -4,9 +4,16 @@ const Student = require('./student');
 
 const seedData = [
     {
-        uid: '3A7F2B8C',
+        uid: '01020304050607',
         name: 'Student A',
-        room: 'Dorm 101'
+        room: 'Dorm 101',
+        parentEmail: 'parent1@example.com'
+    },
+    {
+        uid: 'AABBCCDD',
+        name: 'Roommate B',
+        room: 'Dorm 101',
+        parentEmail: 'parent2@example.com'
     }
 ];
 
