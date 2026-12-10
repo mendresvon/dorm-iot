@@ -84,8 +84,9 @@ dorm_iot_system/
 ```bash
 cd dorm-iot-backend
 npm install
-# configure MONGO_URI, MQTT broker credentials, and Gmail SMTP creds in .env
+cp .env.example .env
+# fill in MONGO_URI, MQTT_BROKER, EMAIL_USER, and EMAIL_PASS in .env
 npm start
 ```
 
-Flash `ESP32_code/IoT_Final_Project/IoT_Final_Project.ino` to the ESP32 via the Arduino IDE, pointing it at the same MQTT broker.
+Before flashing `ESP32_code/IoT_Final_Project/IoT_Final_Project.ino` via the Arduino IDE, copy `ESP32_code/IoT_Final_Project/secrets.example.h` to `secrets.h` (gitignored) and enter your Wi-Fi credentials and authorized RFID card UIDs.

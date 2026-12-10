@@ -1,0 +1,12 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# ESP32 local secrets
+ESP32_code/IoT_Final_Project/secrets.h
+
+# Dependencies & OS files
+node_modules/
+npm-debug.log
+.DS_Store

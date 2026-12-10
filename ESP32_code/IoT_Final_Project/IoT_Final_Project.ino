@@ -20,9 +20,26 @@
 #include <FastLED.h>
 #include <ArduinoJson.h>
 
+#if __has_include("secrets.h")
+#include "secrets.h"
+#endif
+
+#ifndef WIFI_SSID
+#define WIFI_SSID "YOUR_WIFI_SSID"
+#endif
+#ifndef WIFI_PASSWORD
+#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+#endif
+#ifndef CARD_1_UID
+#define CARD_1_UID {0xAA, 0xBB, 0xCC, 0xDD, 0x00, 0x00, 0x00}
+#endif
+#ifndef CARD_2_UID
+#define CARD_2_UID {0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07}
+#endif
+
 // ─── Network Credentials ───────────────────────────────────────────────────
-const char* ssid        = "YOUR_WIFI_SSID";
-const char* password    = "YOUR_WIFI_PASSWORD";
+const char* ssid        = WIFI_SSID;
+const char* password    = WIFI_PASSWORD;
 const char* mqtt_broker = "broker.hivemq.com";
 const int   mqtt_port   = 1883;
 
@@ -61,8 +78,8 @@ PubSubClient mqttClient(espClient);
 #define AUTHORIZED_COUNT 2
 const byte CARD_LENGTHS[AUTHORIZED_COUNT]     = {4, 7};
 const byte AUTHORIZED_UIDS[AUTHORIZED_COUNT][7] = {
-  {0xAA, 0xBB, 0xCC, 0xDD, 0x00, 0x00, 0x00},  // White RFID Card
-  {0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07}   // ID Card
+  CARD_1_UID,  // White RFID Card
+  CARD_2_UID   // ID Card
 };
 
 // ─── Light Mode State Machine ──────────────────────────────────────────────
