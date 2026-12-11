@@ -11,7 +11,7 @@ app.use(express.json());
 app.use(express.static('public'));
 const PORT = process.env.PORT || 8080;
 
-// SSE client registry — keeps track of all door page connections
+// SSE client registry: keeps track of all door page connections
 let sseClients = [];
 let lastDoorEvent = null;  // Cached for new clients that connect after a swipe
 
@@ -123,13 +123,13 @@ mqttClient.on('message', async (topic, message, packet) => {
 });
 
 // ----------------------------------------------------
-// 4. SSE HELPER — Broadcasts door events to all connected clients
+// 4. SSE HELPER: Broadcasts door events to all connected clients
 // ----------------------------------------------------
 function broadcastDoorEvent(payload) {
     lastDoorEvent = payload;  // Cache so new clients get current state immediately
     const data = `data: ${JSON.stringify(payload)}\n\n`;
     sseClients.forEach(res => {
-        try { res.write(data); } catch (e) { /* stale client — will be cleaned up on close */ }
+        try { res.write(data); } catch (e) { /* stale client, will be cleaned up on close */ }
     });
     console.log(`📡 SSE broadcast → ${payload.type} for ${payload.name} (${payload.uid}), clients: ${sseClients.length}`);
 }
@@ -157,10 +157,10 @@ app.get('/api/door-stream', (req, res) => {
     sseClients.push(res);
     console.log(`🔌 Virtual Door client connected. Total: ${sseClients.length}`);
 
-    // Keepalive ping every 20s — prevents Cloud Run from killing idle SSE connections
+    // Keepalive ping every 20s: prevents Cloud Run from killing idle SSE connections
     const keepAlive = setInterval(() => {
         try {
-            res.write(': ping\n\n');  // SSE comment — ignored by client, keeps TCP alive
+            res.write(': ping\n\n');  // SSE comment: ignored by client, keeps TCP alive
         } catch (e) {
             clearInterval(keepAlive);
         }
@@ -174,7 +174,7 @@ app.get('/api/door-stream', (req, res) => {
     });
 });
 
-// REST fallback — lets door.html poll if SSE is unavailable
+// REST fallback: lets door.html poll if SSE is unavailable
 app.get('/api/door-status', (req, res) => {
     res.json(lastDoorEvent || { type: 'LOCKED', timestamp: new Date().toISOString() });
 });
@@ -228,7 +228,7 @@ app.get('/api/students', async (req, res) => {
     }
 });
 
-// Simulate scan endpoint — lets the door page trigger a test scan without needing the ESP32
+// Simulate scan endpoint: lets the door page trigger a test scan without needing the ESP32
 app.post('/api/simulate-scan', async (req, res) => {
     const { uid } = req.body;
     if (!uid) return res.status(400).json({ error: 'uid is required' });

@@ -1,92 +1,128 @@
-# Smart RFID Dormitory Living System | RFID 智慧宿舍生活系統
+# Smart RFID Dorm IoT System
 
-![ESP32](https://img.shields.io/badge/ESP32-Arduino_C++-E7352C?style=flat&logo=espressif&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=flat&logo=node.js&logoColor=white)
-![MQTT](https://img.shields.io/badge/MQTT-HiveMQ-660066?style=flat&logo=mqtt&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat&logo=mongodb&logoColor=white)
+An ESP32 door and lighting controller that reports RFID scans over MQTT to a Node.js backend, which logs them, emails a parent on check-in, and mirrors the door on a live web page.
 
-An Internet of Things (IoT) system for student dormitory management. It combines RFID access control, cloud verification, parent notifications, and local lighting controls.
+[Portfolio](https://von-mendres-portfolio.vercel.app/#work) · [Firmware](ESP32_code/IoT_Final_Project/IoT_Final_Project.ino) · [Backend](dorm-iot-backend/server.js)
 
-本專案是一個智慧宿舍物聯網系統，結合 RFID 門禁、雲端權限驗證、家長通知，以及本地端燈光控制。
+![Three phone screens: the lighting and voice control panel, the virtual door unlocked by an RFID scan, and the live access log](docs/dorm-iot.jpg)
 
----
+## Context
 
-## System Architecture | 系統架構
+I built this solo as my final project for Introduction to IoT (物聯網概論與應用). The scenario is a dorm room: a student taps an RFID card at the door, the latch opens or the card is flagged, a parent gets a check-in email, and a web dashboard shows the door state and controls the room lighting by button or browser voice command.
 
-```
-ESP32 (RFID reader, RGB LEDs, servo lock)
-   │  MQTT (HiveMQ)
-   ▼
-Node.js / Express backend  ──▶  MongoDB Atlas (card whitelist, activity log)
-   │                        └─▶  Nodemailer (Gmail SMTP → parent notification)
-   ▼  Server-Sent Events (SSE)
-Web dashboard (virtual door twin, lighting control, voice commands)
-```
+It is a course prototype. It ran on a breadboard with one reader, one servo, and one LED ring, talking to a public MQTT broker.
 
----
+## How it works
 
-## 🌟 Core Features | 核心功能
-
-### 1. Secure RFID Access Control & Real-Time Parent Notifications
-### 核心功能一：安全 RFID 門禁控制與即時家長通知
-
-*   **English:**
-    An automated entry and safety assurance system. When a student scans their RFID student ID card at the door sensor:
-    *   **Live Cloud Verification:** The ESP32 micro-controller reads the card UID and publishes it over MQTT. The Node.js server verifies the card in real-time against a whitelist in MongoDB Atlas.
-    *   **Access Actuation:** Authorized cards unlock the door, while unrecognized cards trigger visual intruder alarms and logging.
-    *   **Automated Communication:** Upon entrance, the backend automatically dispatches a reassurance email to parents via **Nodemailer (Gmail SMTP)** containing the student's name, room number, and exact local check-in timestamp.
-*   **臺灣中文：**
-    自動化出入與平安回宿通知系統。當學生於門口感應器刷 RFID 學生證時：
-    *   **雲端即時驗證：** ESP32 微控制器讀取卡片 UID 並透過 MQTT 協定發送，由 Node.js 後端伺服器即時比對 MongoDB Atlas 資料庫白名單。
-    *   **門禁控制：** 授權卡片通過時門禁解鎖，未授權卡片則會觸發入侵警示並記錄於系統中。
-    *   **自動化親友通知：** 刷卡成功後，後端會自動透過 **Nodemailer (Gmail SMTP)** 發送平安信件至家長信箱，包含學生姓名、宿舍房號及精確的抵達時間。
-
----
-
-### 2. Smart Ambient Lighting & Voice Controller with Digital Twin
-### 核心功能二：智慧環境燈光、網頁原生語音控制與數位雙生門禁模擬
-
-*   **English:**
-    An interactive room controller with native voice activation and software simulation fail-safes:
-    *   **Multimodal Smart Lighting:** Supports visual app controls (power, brightness capped at 85% for hardware current protection) and various dynamic preset patterns (Rainbow color cycles, breathing Aurora effects, and warm amber Bedtime light) on WS2812B RGB LEDs.
-    *   **HTML5 Native Voice Control:** Built-in Speech Recognition allows users to toggle states hands-free by speaking commands (e.g., *"i'm home"*, *"party mode"*, *"goodnight"*) directly to their browser using local, client-side English decoding.
-    *   **Digital Twin Simulation (Virtual Door):** Features a dynamic 3D virtual door interface synced via **Server-Sent Events (SSE)**. If the mechanical servo latch suffers a physical failure, the system automatically runs Software-in-the-Loop (SIL) simulation, verifying the entire data telemetry loop.
-*   **臺灣中文：**
-    具備網頁原生語音控制與軟體模擬容錯機制的互動式房務控制中心：
-    *   **多模態智慧環境燈光：** 支援網頁端與 App 控制 WS2812B RGB 燈條（支援開關、亮度調整，硬體端亮度上限設為 85 以達電流防護），並內建多種情境（全彩彩虹漸變、呼吸極光特效、暖琥珀睡眠燈光）。
-    *   **HTML5 原生語音控制：** 整合網頁端 Speech Recognition API，支援免動手語音控制。用戶可直接對瀏覽器說出英文指令（例如：*"i'm home"*, *"party mode"*, *"goodnight"*）進行本地端語音即時解碼與控制。
-    *   **數位雙生虛擬門禁 (Digital Twin)：** 設計了 3D 虛擬門禁網頁，透過 **Server-Sent Events (SSE)** 即時與伺服器連線。即使實體伺服馬達發生硬體故障，亦能透過軟體模擬（Software-in-the-Loop）確保整條數據流（RFID -> ESP32 -> MQTT -> Server -> SSE -> 網頁 UI）通暢無阻。
-
----
-
-## 🛠️ Technology Stack | 技術棧
-*   **Controller:** ESP32 (Arduino C++)
-*   **Communications:** MQTT (HiveMQ), SSE (Server-Sent Events), HTTP REST
-*   **Backend:** Node.js, Express, Nodemailer
-*   **Database:** MongoDB Atlas (Mongoose)
-*   **Frontend:** HTML5 (Native Web Speech API), Tailwind CSS
-
----
-
-## Repository Layout | 專案結構
-
-```
-dorm_iot_system/
-├── ESP32_code/IoT_Final_Project/   # Arduino firmware: RFID reader, RGB LED control, servo lock
-└── dorm-iot-backend/               # Express server: MQTT subscriber, MongoDB, SSE, email dispatch
-    ├── server.js                   # Entry point & SSE/MQTT wiring
-    ├── student.js / activity.js    # Card whitelist & access-log models
-    └── public/                     # Virtual door twin + lighting control dashboard
+```mermaid
+flowchart LR
+    subgraph ESP32
+        RFID[MFRC522 reader] --> FW[Firmware]
+        FW --> SERVO[SG90 latch]
+        FW --> LED[WS2812B ring]
+    end
+    FW -- "home/door/rfid" --> BROKER[(HiveMQ public broker)]
+    BROKER -- "home/room/lights/set" --> FW
+    BROKER <--> API[Express server]
+    API --> DB[(MongoDB Atlas)]
+    API --> MAIL[Nodemailer / Gmail]
+    API -- SSE --> DOOR[door.html]
+    UI[index.html<br/>buttons + voice] -- POST /api/lights --> API
+    FEED[feed.html] -- GET /api/logs --> API
+    DOOR -- POST /api/simulate-scan --> API
 ```
 
-## Running It | 執行方式
+**Door scan.** The ESP32 reads the card UID, publishes it to `home/door/rfid`, and then decides locally whether to open the latch. An authorized card turns the LEDs green and swings the servo to 90 degrees for 4 seconds; an unknown card flashes red three times. On the server, Express receives the same UID, looks it up in the MongoDB `Student` collection, writes an entry to the activity log, sends the parent email for known students, and pushes an `UNLOCKED` or `DENIED` event to every open virtual door page over Server-Sent Events.
+
+**Lighting.** `index.html` sends scene, brightness, color, and effect to `POST /api/lights`. The server publishes that as JSON to `home/room/lights/set` and logs whether it came from a button or a voice command. The firmware parses the JSON with ArduinoJson and runs one of its modes: solid color, rainbow, party strobe, warm bedtime, or aurora.
+
+**Voice commands.** The dashboard uses the browser's Web Speech API (`en-US`) and matches the transcript against a short list of phrases: "goodnight" turns the lights off, "I'm home" sets white, "bedtime" or "night mode" sets the warm low scene, "party", "rainbow", and "aurora" switch modes, and eight color names set a solid color.
+
+**Simulated scans.** `door.html` has a simulator that lists the seeded students and posts a UID to `POST /api/simulate-scan`. This runs the same database check, logs the event as `Simulated Scan`, and updates the virtual door, so the web side can be demoed without the hardware. It does not send email, publish to MQTT, or move the real servo.
+
+**Access log.** `feed.html` polls `GET /api/logs` every 3 seconds for the 20 most recent events.
+
+## Engineering notes
+
+- **Two whitelists, not one.** The ESP32 checks the card against UIDs compiled in from `secrets.h` and moves the servo itself. It never waits for the server. The server checks MongoDB for logging, email, and the virtual door. This kept the latch working when Wi-Fi or the broker dropped, at the cost of keeping two lists in sync by hand.
+- **MQTT QoS is asymmetric.** The backend (`mqtt` v5) subscribes and publishes at QoS 1. On the ESP32, PubSubClient subscribes to the lighting topic at QoS 1 but can only publish at QoS 0, so a scan sent during a brief disconnect can be lost. Scans are published non-retained so the broker does not replay an old UID when a client reconnects; the server also ignores any packet flagged as retained.
+- **SSE on Cloud Run.** The door stream sends a comment line every 20 seconds so idle connections are not closed, sets `X-Accel-Buffering: no`, and replays the last door event to new clients with `replayed: true` so the page shows the current state without replaying the unlock animation. If the stream fails, `door.html` falls back to polling `GET /api/door-status`.
+- **LED power cap.** `MAX_BRIGHTNESS` is 85 on FastLED's 0 to 255 scale, about a third of full drive, so the 12-LED ring can run from USB power. The app slider tops out at the same value.
+- **One dimming layer.** Aurora mode originally scaled each pixel by the brightness and then applied global brightness again, which made the ring look off at low settings. Pixels now stay in a fixed bright range and `FastLED.setBrightness()` is the only dimmer.
+- **Broker status in the UI.** Both dashboards poll `GET /api/mqtt-status` and offer a reconnect button backed by `POST /api/mqtt-reconnect`, which waits up to 8 seconds for the client to come back.
+
+## Project layout
+
+```
+dorm-iot/
+├── ESP32_code/IoT_Final_Project/
+│   ├── IoT_Final_Project.ino     # Firmware: RFID, servo, LEDs, MQTT
+│   └── secrets.example.h         # Template for Wi-Fi and card UIDs
+├── dorm-iot-backend/
+│   ├── server.js                 # Express routes, MQTT client, SSE, email
+│   ├── student.js                # Student model (uid, name, room, parentEmail)
+│   ├── activity.js               # Access and lighting log model
+│   ├── seed.js                   # Resets students to two samples
+│   ├── test-publish.js           # Publishes a fake scan to the broker
+│   ├── test-publish-roommate.js  # Same, for the second sample card
+│   ├── test-subscribe.js         # Prints messages on a topic
+│   ├── Dockerfile                # Container image used for Cloud Run
+│   └── public/
+│       ├── index.html            # Lighting and voice control
+│       ├── door.html             # Virtual door and scan simulator
+│       ├── feed.html             # Live access log
+│       └── manifest.json, sw.js  # PWA install support
+└── docs/dorm-iot.jpg
+```
+
+## Running locally & hardware setup
+
+### Backend
+
+Requires Node.js 20 and a MongoDB Atlas cluster. Email needs a Gmail account with an app password.
 
 ```bash
 cd dorm-iot-backend
 npm install
-cp .env.example .env
-# fill in MONGO_URI, MQTT_BROKER, EMAIL_USER, and EMAIL_PASS in .env
-npm start
+cp .env.example .env     # set MONGO_URI, MQTT_BROKER, EMAIL_USER, EMAIL_PASS, PORT
+npm run seed             # replaces the Student collection with two samples
+npm start                # http://localhost:8080
 ```
 
-Before flashing `ESP32_code/IoT_Final_Project/IoT_Final_Project.ino` via the Arduino IDE, copy `ESP32_code/IoT_Final_Project/secrets.example.h` to `secrets.h` (gitignored) and enter your Wi-Fi credentials and authorized RFID card UIDs.
+Open `/` for lighting, `/door.html` for the virtual door, and `/feed.html` for the log. Without hardware, use the simulator on the door page or run `node test-publish.js` to send a scan through the broker.
+
+With Docker:
+
+```bash
+docker build -t dorm-iot-backend dorm-iot-backend
+docker run --env-file dorm-iot-backend/.env -p 8080:8080 dorm-iot-backend
+```
+
+### ESP32
+
+1. Copy `secrets.example.h` to `secrets.h` in the same folder (it is gitignored) and fill in the Wi-Fi credentials and card UIDs.
+2. In the Arduino IDE, install FastLED, PubSubClient, ESP32Servo, MFRC522, and ArduinoJson 6.x from the Library Manager.
+3. Flash `IoT_Final_Project.ino` and open the serial monitor at 115200 baud to read scanned UIDs.
+
+| Part | Signal | ESP32 pin |
+| --- | --- | --- |
+| MFRC522 | SDA (SS) | 32 |
+| MFRC522 | SCK | 33 |
+| MFRC522 | MOSI | 25 |
+| MFRC522 | MISO | 26 |
+| MFRC522 | RST | 22 |
+| SG90 servo | Signal | 13 |
+| WS2812B (12 LEDs) | Data | 21 |
+
+The firmware connects to `broker.hivemq.com:1883`. Set `MQTT_BROKER=mqtt://broker.hivemq.com` in the backend `.env` so both sides share it. A card's UID must be in both `secrets.h` and the `Student` collection to unlock the latch and also show up as a known student on the dashboard.
+
+## Status & boundaries
+
+This was built for a course demo and is not maintained. Known limits:
+
+- The public HiveMQ broker has no authentication, and the topic names are generic, so anyone can publish to them.
+- The Express API has no authentication.
+- Authorized UIDs live in two places and must be updated in both.
+- The servo is open-loop. There is no sensor confirming the latch actually moved.
+- Scans from the ESP32 are QoS 0, so one sent during a reconnect can be dropped.
+- Voice control depends on the browser's Web Speech API, which is missing in some browsers (notably Firefox) and may send audio to a cloud service.

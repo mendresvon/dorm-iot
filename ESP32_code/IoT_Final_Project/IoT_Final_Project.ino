@@ -1,14 +1,14 @@
 /*
- * Smart RFID Dormitory System — ESP32 Firmware
+ * Smart RFID Dormitory System - ESP32 Firmware
  * Updated to support: JSON payload parsing, dynamic brightness,
  * PARTY (strobe), BEDTIME (warm), AURORA (northern lights), ORANGE
- * * QoS 1 Implementation: Subscriptions and Publications upgraded to At Least Once.
+ * MQTT QoS: Subscriptions use QoS 1 (At Least Once); PubSubClient publishes at QoS 0.
  *
  * Requires:
  * - FastLED          (Library Manager)
  * - PubSubClient     (Library Manager)
  * - ESP32Servo       (Library Manager)
- * - ArduinoJson      (Library Manager — install v6.x)
+ * - ArduinoJson      (Library Manager, install v6.x)
  * - MFRC522          (Library Manager)
  */
 
@@ -60,7 +60,7 @@ const char* topic_door_status = "home/door/rfid";
 #define NUM_LEDS     12
 #define LED_TYPE     WS2812B
 #define COLOR_ORDER  GRB
-#define MAX_BRIGHTNESS 85   // Hardware cap — matches the app's 85% ceiling
+#define MAX_BRIGHTNESS 85   // Hardware cap (85/255, ~33% of 8-bit max; matches app slider max)
 
 CRGB leds[NUM_LEDS];
 
@@ -92,7 +92,7 @@ enum LightMode {
 };
 
 LightMode currentMode       = MODE_SOLID;
-uint8_t   currentBrightness = 60;    // Runtime brightness (0–85)
+uint8_t   currentBrightness = 60;    // Runtime brightness (0-85)
 uint8_t   rainbowHue        = 0;
 
 // Party mode state
@@ -310,7 +310,7 @@ void loop() {
           // Smoothly oscillate Hue between 140 (blue-green) and 210 (purple) at 4 BPM
           uint8_t h = beatsin8(4, 140, 210, 0, i * 21);
           // Per-pixel shimmer: always bright (200-255), independent of currentBrightness.
-          // Global FastLED.setBrightness(currentBrightness) handles overall dimming — one layer only.
+          // Global FastLED.setBrightness(currentBrightness) handles overall dimming (one layer only).
           uint8_t v = beatsin8(5 + (i % 3), 200, 255, 0, i * 22);
           leds[i] = CHSV(h, 220, v);
         }
@@ -365,17 +365,9 @@ void loop() {
   scannedUID.toUpperCase();
   Serial.println("🔑 Scanned UID: " + scannedUID);
 
-  // ── MODIFIED: Publish UID using QoS 1 ────────────────────────────────────
-  // Parameters: publish(topic, payload, length, retained)
-  // Note: PubSubClient handles QoS via this specific signature if the library 
-  // is configured to support it (it overrides default behavior).
-  mqttClient.publish(
-    topic_door_status, 
-    (uint8_t*)scannedUID.c_str(), 
-    scannedUID.length(), 
-    true
-  );
-  // ─────────────────────────────────────────────────────────────────────────
+  // Publish UID as non-retained (PubSubClient only supports QoS 0 for publishes).
+  // Avoid retained=true so the broker does not replay stale scans on reconnect.
+  mqttClient.publish(topic_door_status, scannedUID.c_str(), false);
 
   bool accessGranted = false;
   for (int c = 0; c < AUTHORIZED_COUNT; c++) {
