@@ -353,14 +353,14 @@
     }
 
     // Bedtime activation (#2, #7, warm color, low brightness)
-    function activateBedtime() {
+    function activateBedtime(triggerSource, spokenText) {
       setActiveModeUI(null);
       setActiveColorUI(null);
       // Set slider to 15 to reflect bedtime brightness
       currentBrightness = 15;
       brightnessSlider.value = 15;
       brightnessDisplay.textContent = '15%';
-      sendCommand('BEDTIME', 15);
+      sendCommand('BEDTIME', 15, triggerSource, spokenText);
     }
 
     // Dynamic Color Selector
@@ -483,8 +483,14 @@
 
       // ── Tier 1: Specific phrases (checked first to avoid partial word conflicts) ──
 
-      // "goodnight" / "good night" / "sleepy" → full off
-      if (/good\s?night|sleepy/.test(speech)) {
+      // "goodnight" / "good night" → bedtime scene
+      if (/good\s?night/.test(speech)) {
+        activateBedtime("Voice Command", speech);
+        return;
+      }
+
+      // "sleepy" → full off
+      if (/\bsleepy\b/.test(speech)) {
         sendCommand('OFF', 0, "Voice Command", speech);
         return;
       }
@@ -497,7 +503,7 @@
 
       // Bedtime phrases
       if (/\bbedtime\b|night mode|sleeping mode/.test(speech)) {
-        activateBedtime();
+        activateBedtime("Voice Command", speech);
         return;
       }
 

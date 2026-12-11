@@ -36,7 +36,7 @@ flowchart LR
 
 **Lighting.** `index.html` sends scene, brightness, color, and effect to `POST /api/lights`. The server publishes that as JSON to `home/room/lights/set` and logs whether it came from a button or a voice command. The firmware parses the JSON with ArduinoJson and runs one of its modes: solid color, rainbow, party strobe, warm bedtime, or aurora.
 
-**Voice commands.** The dashboard uses the browser's Web Speech API (`en-US`) and matches the transcript against a short list of phrases: "goodnight" turns the lights off, "I'm home" sets white, "bedtime" or "night mode" sets the warm low scene, "party", "rainbow", and "aurora" switch modes, and eight color names set a solid color.
+**Voice commands.** The dashboard uses the browser's Web Speech API (`en-US`) and matches the transcript against a short list of phrases: "goodnight", "bedtime", or "night mode" sets the warm low bedtime scene, "sleepy" turns the lights off, "I'm home" sets white, "party", "rainbow", and "aurora" switch modes, and eight color names set a solid color.
 
 **Simulated scans.** `door.html` has a simulator that lists the seeded students and posts a UID to `POST /api/simulate-scan`. This runs the same database check, logs the event as `Simulated Scan`, and updates the virtual door, so the web side can be demoed without the hardware. It does not send email, publish to MQTT, or move the real servo.
 
